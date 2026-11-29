@@ -1,31 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:taugeku_mobile03/screens/dashboard_screen.dart';
-import 'package:taugeku_mobile03/screens/devices_screen.dart';
-import 'package:taugeku_mobile03/screens/history_screen.dart';
-import 'package:taugeku_mobile03/screens/monitor_screen.dart';
 
-import '../providers/auth_provider.dart';
+import '../core/app_format.dart';
+import '../core/app_text.dart';
 import '../providers/navigation_provider.dart';
-import '../providers/toast_provider.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_bottom_nav.dart';
+import '../widgets/app_header.dart';
 import '../widgets/app_toast.dart';
+import '../widgets/notifications_popover.dart';
+import 'dashboard_screen.dart';
+import 'devices_screen.dart';
+import 'history_screen.dart';
+import 'monitor_screen.dart';
+import 'profile_screen.dart';
 
+/// Kerangka halaman utama setelah login:
+/// header di atas, isi halaman di tengah, navigasi bawah, dan lapisan
+/// melayang (popover notifikasi + toast).
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
 
   @override
   Widget build(BuildContext context) {
     final tab = context.select<NavigationProvider, AppTab>((n) => n.currentTab);
+    final isNotificationOpen = context.select<NavigationProvider, bool>((n) => n.isNotificationOpen);
+    final firstName = context.select<ProfileProvider, String>((p) => p.firstName);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    // Teks kecil + judul di bawah header (berbeda tiap tab).
+    final (String small, String title) = switch (tab) {
+      AppTab.home => (AppFormat.greeting(DateTime.now()), 'Halo, $firstName'),
+      AppTab.monitor => ('TaugeKu', 'Monitoring'),
+      AppTab.history => ('TaugeKu', 'Riwayat'),
+      AppTab.devices => ('TaugeKu', 'Perangkat'),
+      AppTab.profile => ('TaugeKu', 'Profil'),
+    };
 
     final Widget screen = switch (tab) {
       AppTab.home => const DashboardScreen(key: ValueKey('home')),
       AppTab.monitor => const MonitorScreen(key: ValueKey('monitor')),
       AppTab.history => const HistoryScreen(key: ValueKey('history')),
       AppTab.devices => const DevicesScreen(key: ValueKey('devices')),
-      AppTab.profile => const _PlaceholderTab(title: 'Halaman Profil (Coming Soon)'),
+      AppTab.profile => const ProfileScreen(key: ValueKey('profile')),
     };
 
     return Scaffold(
@@ -34,15 +52,37 @@ class MainShell extends StatelessWidget {
           bottom: false,
           child: Stack(
             children: [
-              // Isi halaman utama
-              Positioned.fill(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  child: KeyedSubtree(key: ValueKey(tab), child: screen),
-                ),
+              Column(
+                children: [
+                  const AppHeader(),
+                  // Sapaan (hanya di Beranda).
+                  if (tab == AppTab.home)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 2, 22, 14),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(small, style: AppText.sans(size: 12, color: const Color(0xFF8B8187))),
+                            Text(title, style: AppText.sans(size: 25, weight: FontWeight.w800, letterSpacing: -0.9)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: tab == AppTab.home ? 0 : 4),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: screen,
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
-              // Navigasi bawah melayang
+              // Navigasi bawah
               Positioned(
                 left: 12,
                 right: 12,
@@ -50,7 +90,19 @@ class MainShell extends StatelessWidget {
                 child: const AppBottomNav(),
               ),
 
-              // Toast melayang di atas navigasi bawah
+              // Popover notifikasi + penutup saat area luar disentuh
+              if (isNotificationOpen) ...[
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: context.read<NavigationProvider>().closeNotifications,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                const Positioned(top: 58, right: 17, child: NotificationsPopover()),
+              ],
+
+              // Toast (di atas navigasi bawah)
               Positioned(
                 left: 30,
                 right: 30,
@@ -60,32 +112,6 @@ class MainShell extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => context.read<ToastProvider>().show('Toast dari $title'),
-            child: const Text('Tes Toast'),
-          ),
-          TextButton(
-            onPressed: () => context.read<AuthProvider>().signOut(),
-            child: const Text('Keluar'),
-          ),
-        ],
       ),
     );
   }
