@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:taugeku_mobile03/screens/dashboard_screen.dart';
 import 'package:taugeku_mobile03/screens/devices_screen.dart';
 
 import '../providers/auth_provider.dart';
@@ -18,7 +19,7 @@ class MainShell extends StatelessWidget {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     final Widget screen = switch (tab) {
-      AppTab.home => const _PlaceholderTab(title: 'Halaman Beranda (Coming Soon)'),
+      AppTab.home => const DashboardScreen(key: ValueKey('home')),
       AppTab.monitor => const _PlaceholderTab(title: 'Halaman Monitoring (Coming Soon)'),
       AppTab.history => const _PlaceholderTab(title: 'Halaman Riwayat (Coming Soon)'),
       AppTab.devices => const DevicesScreen(key: ValueKey('devices')),

@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:taugeku_mobile03/core/app_colors.dart';
+import 'package:taugeku_mobile03/core/app_constants.dart';
 import 'package:taugeku_mobile03/core/app_theme.dart';
 import 'package:taugeku_mobile03/firebase_options.dart';
+import 'package:taugeku_mobile03/providers/activity_provider.dart';
 import 'package:taugeku_mobile03/providers/auth_provider.dart';
+import 'package:taugeku_mobile03/providers/batch_provider.dart';
 import 'package:taugeku_mobile03/providers/device_provider.dart';
 import 'package:taugeku_mobile03/providers/navigation_provider.dart';
 import 'package:taugeku_mobile03/providers/toast_provider.dart';
+import 'package:taugeku_mobile03/providers/watering_provider.dart';
 import 'package:taugeku_mobile03/screens/login_screen.dart';
 import 'package:taugeku_mobile03/screens/main_shell.dart';
 
@@ -39,6 +43,26 @@ class TaugeKuApp extends StatelessWidget {
         ChangeNotifierProxyProvider<AuthProvider, DeviceProvider>(
           create: (_) => DeviceProvider(), 
           update: (_, auth, provider) => provider!..setUser(auth.userId),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, BatchProvider>(
+          create: (_) => BatchProvider(), 
+          update: (_, auth, provider) => provider!..setUser(auth.userId),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ActivityProvider>(
+          create: (_) => ActivityProvider(), 
+          update: (_, auth, provider) => provider!..setUser(auth.userId),
+        ),
+        ChangeNotifierProxyProvider2<AuthProvider, DeviceProvider, WateringProvider>(
+          create: (_) => WateringProvider(), 
+          update: (_, auth, devices, provider) => provider!
+            ..setTarget(
+              userId: auth.userId, 
+              deviceId: devices.selectedDevice?.id, 
+              deviceOnline: devices.selectedDevice?.isOnline ?? false, 
+              isConnected: devices.isConnected ?? false, 
+              durationSeconds:
+                  devices.selectedDevice?.wateringSeconds ?? AppConstants.wateringSeconds,
+            )
         )
       ],
       child: MaterialApp(
