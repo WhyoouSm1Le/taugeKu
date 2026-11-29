@@ -12,6 +12,7 @@ import 'package:taugeku_mobile03/providers/auth_provider.dart';
 import 'package:taugeku_mobile03/providers/batch_provider.dart';
 import 'package:taugeku_mobile03/providers/device_provider.dart';
 import 'package:taugeku_mobile03/providers/navigation_provider.dart';
+import 'package:taugeku_mobile03/providers/sensor_provider.dart';
 import 'package:taugeku_mobile03/providers/toast_provider.dart';
 import 'package:taugeku_mobile03/providers/watering_provider.dart';
 import 'package:taugeku_mobile03/screens/login_screen.dart';
@@ -63,7 +64,12 @@ class TaugeKuApp extends StatelessWidget {
               durationSeconds:
                   devices.selectedDevice?.wateringSeconds ?? AppConstants.wateringSeconds,
             )
-        )
+        ),
+        ChangeNotifierProxyProvider2<AuthProvider, DeviceProvider, SensorProvider>(
+          create: (_) => SensorProvider(), 
+          update: (_, auth, devices, provider) => provider!
+            ..setTarget(userId: auth.userId, deviceId: devices.selectedDevice?.id),
+        ),
       ],
       child: MaterialApp(
         title: 'TaugeKu',

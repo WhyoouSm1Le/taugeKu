@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:taugeku_mobile03/screens/dashboard_screen.dart';
 import 'package:taugeku_mobile03/screens/devices_screen.dart';
+import 'package:taugeku_mobile03/screens/history_screen.dart';
+import 'package:taugeku_mobile03/screens/monitor_screen.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/navigation_provider.dart';
@@ -20,8 +22,8 @@ class MainShell extends StatelessWidget {
 
     final Widget screen = switch (tab) {
       AppTab.home => const DashboardScreen(key: ValueKey('home')),
-      AppTab.monitor => const _PlaceholderTab(title: 'Halaman Monitoring (Coming Soon)'),
-      AppTab.history => const _PlaceholderTab(title: 'Halaman Riwayat (Coming Soon)'),
+      AppTab.monitor => const MonitorScreen(key: ValueKey('monitor')),
+      AppTab.history => const HistoryScreen(key: ValueKey('history')),
       AppTab.devices => const DevicesScreen(key: ValueKey('devices')),
       AppTab.profile => const _PlaceholderTab(title: 'Halaman Profil (Coming Soon)'),
     };
