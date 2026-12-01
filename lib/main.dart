@@ -1,4 +1,6 @@
+import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -31,7 +33,12 @@ Future<void> main() async {
   // Menyambungkan aplikasi ke project Firebase Anda.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(const TaugeKuApp());
+  runApp(
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (_) => const TaugeKuApp()
+    )
+  );
 }
 
 /// Akar aplikasi: mendaftarkan SEMUA provider, lalu menjalankan MaterialApp.

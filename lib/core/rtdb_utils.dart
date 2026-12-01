@@ -2,6 +2,7 @@
 ///
 /// Data dari RTDB datang sebagai `Object?` (bisa Map, angka, teks, atau null).
 /// Fungsi-fungsi kecil di bawah mengubahnya menjadi tipe yang aman dipakai,
+// ignore: dangling_library_doc_comments
 /// dan TIDAK melempar error bila datanya kosong atau bentuknya tidak sesuai.
 
 /// Mengubah data RTDB menjadi Map. Jika bukan Map -> Map kosong.
